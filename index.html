@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>99Exch Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#00c853;--bg:#070c14;--c1:#0f1724;--c2:#162032;--c3:#1e2d42;--br:rgba(0,200,83,.15);--tx:#e8eaf0;--tm:#8899aa;--gold:#ffd600;--red:#ff1744;--blue:#2979ff;--purple:#9c27b0}
+body{background:var(--bg);color:var(--tx);font-family:'Nunito',sans-serif;display:flex;min-height:100vh}
+/* SIDEBAR */
+.adm-side{width:230px;background:var(--c1);border-right:1px solid var(--br);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100}
+.adm-logo{padding:1.2rem 1.3rem;border-bottom:1px solid var(--br);font-family:'Rajdhani',sans-serif;font-size:1.5rem;font-weight:700;color:var(--g);letter-spacing:1px}
+.adm-logo span{color:#fff}
+.adm-logo small{display:block;font-size:.65rem;font-weight:600;color:var(--tm);letter-spacing:2px;font-family:'Nunito',sans-serif;margin-top:.1rem}
+.adm-nav{padding:.5rem 0;flex:1}
+.adm-nav a{display:flex;align-items:center;gap:.7rem;padding:.6rem 1.1rem;font-size:.8rem;font-weight:700;color:var(--tm);cursor:pointer;transition:all .15s;text-decoration:none;border-left:3px solid transparent}
+.adm-nav a:hover,.adm-nav a.act{color:var(--g);background:rgba(0,200,83,.07);border-left-color:var(--g)}
+.adm-nav a .ic{font-size:.95rem;width:20px;text-align:center}
+.adm-nav .grp{padding:.6rem 1.1rem .2rem;font-size:.62rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--tm);margin-top:.4rem}
+/* MAIN */
+.adm-main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.adm-top{background:var(--c1);border-bottom:1px solid var(--br);padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.adm-top h1{font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:700}
+.adm-top .info{display:flex;align-items:center;gap:1rem;font-size:.78rem;color:var(--tm)}
+.adm-body{padding:1.5rem;flex:1}
+/* LOGIN */
+#adm-login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999}
+.login-box{background:var(--c1);border:1px solid var(--br);border-radius:16px;padding:2rem;width:360px;max-width:90vw}
+.login-box h2{font-family:'Rajdhani',sans-serif;font-size:1.6rem;margin-bottom:1.2rem}
+.login-box h2 span{color:var(--g)}
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--c1);border:1px solid var(--br);border-radius:12px;padding:1.1rem;position:relative;overflow:hidden}
+.stat-card::after{content:attr(data-icon);position:absolute;right:.8rem;top:.8rem;font-size:1.8rem;opacity:.12}
+.stat-lbl{font-size:.7rem;color:var(--tm);font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.3rem}
+.stat-val{font-family:'Rajdhani',sans-serif;font-size:1.7rem;font-weight:700}
+.stat-sub{font-size:.68rem;color:var(--tm);margin-top:.2rem}
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+thead tr{background:var(--c2)}
+th{padding:.55rem .8rem;text-align:left;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--tm);white-space:nowrap}
+td{padding:.6rem .8rem;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-flex;padding:.15rem .5rem;border-radius:20px;font-size:.65rem;font-weight:700}
+.bg{background:rgba(0,200,83,.15);color:var(--g)}
+.br{background:rgba(255,23,68,.12);color:#ff6b8a}
+.by{background:rgba(255,215,0,.12);color:var(--gold)}
+.bb{background:rgba(41,121,255,.15);color:#7bb3ff}
+.bp{background:rgba(156,39,176,.15);color:#ce93d8}
+/* CARD */
+.card{background:var(--c1);border:1px solid var(--br);border-radius:12px;margin-bottom:1.2rem}
+.card-hd{padding:.8rem 1.2rem;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:.88rem}
+.card-bd{padding:1.2rem}
+/* FORM */
+.fg{margin-bottom:.9rem}
+.fg label{display:block;font-size:.73rem;font-weight:700;margin-bottom:.3rem;color:var(--tm)}
+.fg input,.fg select,.fg textarea{width:100%;padding:.55rem .8rem;background:var(--bg);border:1px solid var(--br);border-radius:7px;color:var(--tx);font-family:'Nunito',sans-serif;font-size:.82rem;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus{border-color:var(--g)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem}
+/* BTNS */
+.btn{padding:.4rem .9rem;border-radius:6px;font-size:.78rem;font-weight:700;cursor:pointer;border:none;font-family:'Nunito',sans-serif;transition:all .2s}
+.btn-p{background:var(--g);color:#000}
+.btn-p:hover{background:#69f0ae}
+.btn-r{background:var(--red);color:#fff}
+.btn-r:hover{background:#ff5252}
+.btn-o{background:transparent;border:1.5px solid var(--g);color:var(--g)}
+.btn-o:hover{background:var(--g);color:#000}
+.btn-y{background:rgba(255,215,0,.2);color:var(--gold);border:1px solid rgba(255,215,0,.3)}
+.btn-y:hover{background:rgba(255,215,0,.35)}
+.btn-b{background:rgba(41,121,255,.2);color:#7bb3ff;border:1px solid rgba(41,121,255,.3)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+/* PAGE */
+.pg{display:none}
+.pg.show{display:block}
+/* MODAL */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;align-items:center;justify-content:center;padding:1rem}
+.ov.open{display:flex}
+.mbox{background:var(--c1);border:1px solid var(--br);border-radius:14px;padding:1.6rem;width:480px;max-width:100%;position:relative;max-height:90vh;overflow-y:auto}
+.mcl{position:absolute;top:.9rem;right:.9rem;background:none;border:none;color:var(--tm);font-size:1.1rem;cursor:pointer}
+/* TOAST */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;background:var(--c1);border:1px solid var(--br);border-radius:10px;padding:.8rem 1.1rem;font-size:.82rem;font-weight:700;display:none;align-items:center;gap:.5rem;box-shadow:0 8px 32px rgba(0,0,0,.5);max-width:280px}
+.spin{display:inline-block;width:22px;height:22px;border:2px solid rgba(0,200,83,.2);border-top-color:var(--g);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:2rem;color:var(--tm);font-size:.82rem}
+.action-btns{display:flex;gap:.4rem}
+</style>
+</head>
+<body>
+
+<!-- ADMIN LOGIN -->
+<div id="adm-login">
+  <div class="login-box">
+    <h2>99Exch <span>Admin</span></h2>
+    <p style="color:var(--tm);font-size:.8rem;margin-bottom:1.2rem">Login with your admin account</p>
+    <div class="fg"><label>Email</label><input type="email" id="al-email" placeholder="admin@99exch.com"></div>
+    <div class="fg"><label>Password</label><input type="password" id="al-pass" placeholder="Password" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+    <button class="btn btn-p" id="al-btn" onclick="adminLogin()" style="width:100%;padding:.6rem;font-size:.88rem">Login to Admin Panel</button>
+    <p style="color:var(--tm);font-size:.72rem;margin-top:.8rem;text-align:center">Only admin role users can access this panel</p>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="adm-side">
+  <div class="adm-logo">99<span>Exch</span><small>ADMIN PANEL</small></div>
+  <nav class="adm-nav">
+    <div class="grp">Overview</div>
+    <a onclick="showPg('dashboard')" class="act"><span class="ic">📊</span>Dashboard</a>
+
+    <div class="grp">Sports</div>
+    <a onclick="showPg('matches')"><span class="ic">🏏</span>Manage Matches</a>
+    <a onclick="showPg('bets')"><span class="ic">🎯</span>All Bets</a>
+    <a onclick="showPg('bets-manage')"><span class="ic">🗑️</span>Bets Management</a>
+    <a onclick="showPg('settle')"><span class="ic">⚖️</span>Settle Results</a>
+
+    <div class="grp">Casino</div>
+    <a onclick="showPg('casino-bets')"><span class="ic">🎰</span>Casino Bets</a>
+    <a onclick="showPg('casino-results')"><span class="ic">🎲</span>Casino Results</a>
+
+    <div class="grp">Finance</div>
+    <a onclick="showPg('deposits')"><span class="ic">📥</span>Deposits</a>
+    <a onclick="showPg('withdrawals')"><span class="ic">📤</span>Withdrawals</a>
+    <a onclick="showPg('wallets')"><span class="ic">💰</span>Wallets</a>
+    <a onclick="showPg('transactions')"><span class="ic">📋</span>Transactions</a>
+
+    <div class="grp">Users</div>
+    <a onclick="showPg('users')"><span class="ic">👥</span>All Users</a>
+    <a onclick="showPg('bonuses')"><span class="ic">🎁</span>Bonuses</a>
+
+    <div class="grp">Points & Finance</div>
+    <a onclick="showPg('points-dashboard')"><span class="ic">📊</span>Points Dashboard</a>
+    <div class="grp">System</div>
+    <a onclick="showPg('whatsapp')"><span class="ic">💬</span>WhatsApp Helpline</a>
+    <a onclick="showPg('payment-methods')"><span class="ic">💳</span>Payment Methods</a>
+    <a onclick="showPg('odds-control')"><span class="ic">📈</span>Odds Control</a>
+    <a onclick="showPg('activity')"><span class="ic">🔍</span>Activity Log</a>
+    <div style="padding:1rem 1.1rem;border-top:1px solid var(--br);margin-top:auto">
+      <button class="btn btn-r" onclick="adminLogout()" style="width:100%;font-size:.78rem">🚪 Logout</button>
+    </div>
+  </nav>
+</div>
+
+<!-- MAIN -->
+<div class="adm-main">
+  <div class="adm-top">
+    <h1 id="pg-title">📊 Dashboard</h1>
+    <div class="info">
+      <span id="adm-email" style="color:var(--g);font-weight:700"></span>
+      <span id="adm-time"></span>
+    </div>
+  </div>
+  <div class="adm-body">
+
+    <!-- DASHBOARD -->
+    <div id="pg-dashboard" class="pg show">
+      <div class="stats-grid" id="dash-stats">
+        <div class="stat-card" data-icon="👥"><div class="stat-lbl">Total Users</div><div class="stat-val" id="st-users">—</div></div>
+        <div class="stat-card" data-icon="🎯"><div class="stat-lbl">Total Bets</div><div class="stat-val" id="st-bets">—</div></div>
+        <div class="stat-card" data-icon="💰"><div class="stat-lbl">Total Deposits</div><div class="stat-val" id="st-dep">—</div></div>
+        <div class="stat-card" data-icon="💸"><div class="stat-lbl">Pending Deposits</div><div class="stat-val" id="st-pdep" style="color:var(--gold)">—</div></div>
+        <div class="stat-card" data-icon="📤"><div class="stat-lbl">Pending Withdrawals</div><div class="stat-val" id="st-pwd" style="color:var(--red)">—</div></div>
+        <div class="stat-card" data-icon="🏏"><div class="stat-lbl">Live Matches</div><div class="stat-val" id="st-live" style="color:var(--red)">—</div></div>
+      </div>
+      <!-- Quick actions -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+        <div class="card">
+          <div class="card-hd">📥 Pending Deposits <span id="pd-count" class="badge by">0</span></div>
+          <div class="card-bd">
+            <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>UTR</th><th>Action</th></tr></thead><tbody id="tbl-pd"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd">📤 Pending Withdrawals <span id="pw-count" class="badge br">0</span></div>
+          <div class="card-bd">
+            <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Action</th></tr></thead><tbody id="tbl-pw"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATCHES -->
+    <div id="pg-matches" class="pg">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+        <span style="font-size:.9rem;font-weight:700">All Matches</span>
+        <button class="btn btn-p" onclick="openAddMatch()">+ Add Match</button>
+      </div>
+      <div class="card">
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>Sport</th><th>League</th><th>Team 1</th><th>Team 2</th><th>Odd1</th><th>Odd2</th><th>Status</th><th>Time</th><th>Actions</th></tr></thead><tbody id="tbl-matches"><tr><td colspan="9" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOID REASON MODAL -->
+    <div class="ov" id="void-reason-modal">
+      <div class="mbox" style="width:420px">
+        <button class="mcl" onclick="closeOv('void-reason-modal')">✕</button>
+        <h3 style="font-family:'Rajdhani',sans-serif;font-size:1.2rem;margin-bottom:1rem">❌ Void Bet — Reason</h3>
+        <input type="hidden" id="void-bet-id">
+        <input type="hidden" id="void-bet-ids"> 
+        <div class="fg"><label>Reason select karo</label>
+          <select id="void-reason-select" onchange="updateVoidMsg()" style="width:100%;padding:.52rem .75rem;background:var(--bg);border:1px solid var(--br);border-radius:7px;color:var(--tx);font-family:'Nunito',sans-serif;font-size:.85rem;outline:none">
+            <option value="">-- Select Reason --</option>
+            <option value="Wrong Odds">Wrong Odds</option>
+            <option value="No Ball">No Ball</option>
+            <option value="Wide Ball">Wide Ball</option>
+            <option value="Match Abandoned">Match Abandoned</option>
+            <option value="Technical Error">Technical Error</option>
+            <option value="Duplicate Bet">Duplicate Bet</option>
+            <option value="Bet Cancelled by Admin">Bet Cancelled by Admin</option>
+            <option value="custom">Custom Message...</option>
+          </select>
+        </div>
+        <div class="fg" id="void-custom-fg" style="display:none">
+          <label>Custom Message</label>
+          <input type="text" id="void-custom-msg" placeholder="Enter reason..." style="width:100%;padding:.52rem .75rem;background:var(--bg);border:1px solid var(--br);border-radius:7px;color:var(--tx);font-family:'Nunito',sans-serif;font-size:.85rem;outline:none">
+        </div>
+        <div style="background:var(--c2);border-radius:8px;padding:.75rem;margin-bottom:1rem;font-size:.78rem;color:var(--tm)">
+          Customer ko statement mein dikhega: <strong id="void-preview" style="color:var(--gold)">—</strong>
+        </div>
+        <button class="btn btn-y" onclick="confirmVoid()" style="width:100%;padding:.6rem;font-size:.88rem">❌ Void & Refund with Reason</button>
+      </div>
+    </div>
+
+    <!-- BETS MANAGEMENT -->
+    <div id="pg-bets-manage" class="pg">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem">
+        <span style="font-size:.9rem;font-weight:700">🗑️ Bets Management</span>
+        <div style="display:flex;gap:.6rem;align-items:center">
+          <select id="bm-match-filter" onchange="loadBetsManage()" style="padding:.38rem .7rem;background:var(--bg);border:1px solid var(--br);border-radius:6px;color:var(--tx);font-family:'Nunito',sans-serif;font-size:.78rem">
+            <option value="">All Matches</option>
+          </select>
+          <select id="bm-status-filter" onchange="loadBetsManage()" style="padding:.38rem .7rem;background:var(--bg);border:1px solid var(--br);border-radius:6px;color:var(--tx);font-family:'Nunito',sans-serif;font-size:.78rem">
+            <option value="">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="won">Won</option>
+            <option value="lost">Lost</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem;margin-bottom:1.2rem" id="bm-stats">
+      </div>
+
+      <!-- Bets Table -->
+      <div class="card">
+        <div class="card-hd" style="display:flex;justify-content:space-between;align-items:center">
+          <span>All Bets</span>
+          <span id="bm-count" class="badge by">0</span>
+        </div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="bm-select-all" onchange="bmSelectAll(this)"></th>
+                  <th>Customer</th>
+                  <th>Match</th>
+                  <th>Team</th>
+                  <th>Type</th>
+                  <th>Odds</th>
+                  <th>Stake</th>
+                  <th>Potential</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-bets-manage"></tbody>
+            </table>
+          </div>
+          <!-- Bulk actions -->
+          <div style="padding:.7rem;border-top:1px solid var(--br);display:flex;gap:.6rem;align-items:center">
+            <span style="font-size:.75rem;color:var(--tm)" id="bm-selected-count">0 selected</span>
+            <button class="btn btn-r" onclick="bmDeleteSelected()" style="font-size:.75rem">🗑️ Delete Selected & Refund</button>
+            <button class="btn btn-y" onclick="bmVoidSelected()" style="font-size:.75rem">❌ Void Selected & Refund</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POINTS DASHBOARD -->
+    <div id="pg-points-dashboard" class="pg">
+      <div style="margin-bottom:1.2rem;display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:.9rem;font-weight:700">📊 Points Dashboard</span>
+        <button class="btn btn-p" onclick="loadPointsDashboard()" style="font-size:.75rem">↻ Refresh</button>
+      </div>
+      
+      <!-- House Stats -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.9rem;margin-bottom:1.5rem" id="pd-stats">
+        <div class="stat-card" data-icon="💰"><div class="stat-lbl">House Balance</div><div class="stat-val" id="pd-house-bal" style="color:var(--g)">—</div></div>
+        <div class="stat-card" data-icon="👥"><div class="stat-lbl">Total Customer Bal</div><div class="stat-val" id="pd-cust-bal" style="color:var(--blue)">—</div></div>
+        <div class="stat-card" data-icon="📈"><div class="stat-lbl">House Profit</div><div class="stat-val" id="pd-profit" style="color:var(--g)">—</div></div>
+        <div class="stat-card" data-icon="🎯"><div class="stat-lbl">Total Bets</div><div class="stat-val" id="pd-bets">—</div></div>
+        <div class="stat-card" data-icon="⏳"><div class="stat-lbl">Pending Bets</div><div class="stat-val" id="pd-pending" style="color:var(--gold)">—</div></div>
+        <div class="stat-card" data-icon="🔒"><div class="stat-lbl">Locked Bets</div><div class="stat-val" id="pd-locked" style="color:var(--orange)">—</div></div>
+      </div>
+
+      <!-- Per Customer P&L -->
+      <div class="card">
+        <div class="card-hd">👥 Customer-wise Points</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr>
+                <th>Customer</th>
+                <th>Balance</th>
+                <th>Total Deposited</th>
+                <th>Total Bets</th>
+                <th>Won</th>
+                <th>Lost</th>
+                <th>Net P&L</th>
+                <th>House P&L</th>
+              </tr></thead>
+              <tbody id="tbl-pd-customers"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Match-wise P&L -->
+      <div class="card" style="margin-top:1rem">
+        <div class="card-hd">🏏 Match-wise House P&L</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr>
+                <th>Match</th>
+                <th>Total Bets</th>
+                <th>Total Staked</th>
+                <th>Back Staked</th>
+                <th>Lay Staked</th>
+                <th>Status</th>
+                <th>House P&L</th>
+              </tr></thead>
+              <tbody id="tbl-pd-matches"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL BETS -->
+    <div id="pg-bets" class="pg">
+      <div class="card">
+        <div class="card-hd">🎯 All Sportsbook Bets</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Match</th><th>Team</th><th>Type</th><th>Odds</th><th>Stake</th><th>Potential</th><th>P&L</th><th>Status</th><th>Date</th></tr></thead><tbody id="tbl-all-bets"><tr><td colspan="10" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTLE -->
+    <div id="pg-settle" class="pg">
+      <div class="card">
+        <div class="card-hd">⚖️ Settle Match Results</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>Sport</th><th>Match</th><th>Odd1</th><th>Odd2</th><th>Status</th><th>Pending Bets</th><th>Settle</th></tr></thead><tbody id="tbl-settle"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASINO BETS -->
+    <div id="pg-casino-bets" class="pg">
+      <div class="card">
+        <div class="card-hd">🎰 Casino Bets</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Game</th><th>Stake</th><th>P&L</th><th>Status</th><th>Date</th></tr></thead><tbody id="tbl-cbets"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASINO RESULTS -->
+    <div id="pg-casino-results" class="pg">
+      <div class="card">
+        <div class="card-hd">🎲 Casino Results Summary</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>Game</th><th>Total Bets</th><th>Total Stake</th><th>House P&L</th></tr></thead><tbody id="tbl-cresults"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPOSITS -->
+    <div id="pg-deposits" class="pg">
+      <div class="card">
+        <div class="card-hd">📥 All Deposits</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>UTR</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="tbl-all-dep"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WITHDRAWALS -->
+    <div id="pg-withdrawals" class="pg">
+      <div class="card">
+        <div class="card-hd">📤 All Withdrawals</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Details</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="tbl-all-wd"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WALLETS -->
+    <div id="pg-wallets" class="pg">
+      <div class="card">
+        <div class="card-hd">💰 User Wallets</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>User ID</th><th>Balance</th><th>Locked</th><th>Total Deposit</th><th>Updated</th><th>Actions</th></tr></thead><tbody id="tbl-wallets"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div id="pg-transactions" class="pg">
+      <div class="card">
+        <div class="card-hd">📋 All Transactions</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Description</th><th>Date</th></tr></thead><tbody id="tbl-txns"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="pg-users" class="pg">
+      <div class="card">
+        <div class="card-hd">👥 All Users</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Mobile</th><th>Role</th><th>Active</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="tbl-users"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BONUSES -->
+    <div id="pg-bonuses" class="pg">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+        <span style="font-size:.9rem;font-weight:700">Bonuses</span>
+        <button class="btn btn-p" onclick="openAddBonus()">+ Add Bonus</button>
+      </div>
+      <div class="card">
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Title</th><th>Amount</th><th>Type</th><th>Claimed</th><th>Expires</th></tr></thead><tbody id="tbl-bonuses"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ODDS CONTROL -->
+    <div id="pg-odds-control" class="pg">
+      <div class="card" style="margin-bottom:1.2rem">
+        <div class="card-hd">📈 Edit Match Odds Live</div>
+        <div class="card-bd">
+          <p style="color:var(--tm);font-size:.78rem;margin-bottom:1rem">Select a match to update its odds in real time.</p>
+          <div class="tbl-wrap"><table><thead><tr><th>Match</th><th>Odd1 (Back)</th><th>Odd2 (Back)</th><th>Draw</th><th>Lay1</th><th>Lay2</th><th>Status</th><th>Save</th></tr></thead><tbody id="tbl-odds"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHATSAPP SETTINGS -->
+    <div id="pg-whatsapp" class="pg">
+      <div style="margin-bottom:1.2rem;font-size:.9rem;font-weight:700">💬 WhatsApp Helpline Settings</div>
+      <div class="card" style="max-width:500px">
+        <div class="card-hd">WhatsApp Number</div>
+        <div class="card-bd">
+          <div class="fg">
+            <label>WhatsApp Number (with country code)</label>
+            <input type="text" id="wa-number-input" placeholder="919876543210" 
+              style="width:100%;padding:.55rem .8rem;background:var(--bg);border:1px solid var(--br);border-radius:7px;color:var(--tx);font-family:'Nunito',sans-serif;font-size:.88rem">
+            <div style="font-size:.7rem;color:var(--tm);margin-top:.3rem">Example: 919876543210 (91 = India code, no + or spaces)</div>
+          </div>
+          <button class="btn btn-p" onclick="saveWaNumber()" style="margin-top:.5rem">💾 Save Number</button>
+          <div style="margin-top:.8rem;padding:.7rem;background:var(--c2);border-radius:8px;font-size:.75rem;color:var(--tm)">
+            Current: <strong id="wa-current" style="color:var(--g)">Loading…</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENT METHODS -->
+    <div id="pg-payment-methods" class="pg">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+        <span style="font-size:.9rem;font-weight:700">💳 Payment Methods</span>
+        <button class="btn btn-p" onclick="addPaymentMethod()">+ Add Method</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem" id="payment-cards">
+        <div class="empty">Loading…</div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div id="pg-activity" class="pg">
+      <div class="card">
+        <div class="card-hd">🔍 System Activity Log</div>
+        <div class="card-bd" style="padding:.5rem">
+          <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Action</th><th>Details</th><th>Date</th></tr></thead><tbody id="tbl-activity"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD MATCH MODAL -->
+<div class="ov" id="match-modal">
+  <div class="mbox">
+    <button class="mcl" onclick="closeOv('match-modal')">✕</button>
+    <h3 style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;margin-bottom:1.1rem" id="match-modal-title">Add Match</h3>
+    <input type="hidden" id="edit-match-id">
+    <div class="row2">
+      <div class="fg"><label>Sport</label><select id="m-sport"><option value="cricket">Cricket</option><option value="soccer">Football</option><option value="tennis">Tennis</option><option value="basketball">Basketball</option><option value="mma">MMA</option></select></div>
+      <div class="fg"><label>League</label><input type="text" id="m-league" placeholder="e.g. IPL 2025"></div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>Team 1</label><input type="text" id="m-t1" placeholder="Home team"></div>
+      <div class="fg"><label>Team 2</label><input type="text" id="m-t2" placeholder="Away team"></div>
+    </div>
+    <div class="row3">
+      <div class="fg"><label>Odd 1 (Back)</label><input type="number" id="m-o1" step="0.01" placeholder="1.85"></div>
+      <div class="fg"><label>Odd 2 (Back)</label><input type="number" id="m-o2" step="0.01" placeholder="2.10"></div>
+      <div class="fg"><label>Draw Odd</label><input type="number" id="m-draw" step="0.01" placeholder="3.20 (opt)"></div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>Lay Odd 1</label><input type="number" id="m-l1" step="0.01" placeholder="1.90"></div>
+      <div class="fg"><label>Lay Odd 2</label><input type="number" id="m-l2" step="0.01" placeholder="2.15"></div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>Status</label><select id="m-status"><option value="upcoming">Upcoming</option><option value="live">Live</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+      <div class="fg"><label>Match Time</label><input type="datetime-local" id="m-time"></div>
+    </div>
+    <button class="btn btn-p" onclick="saveMatch()" style="width:100%;padding:.6rem">Save Match</button>
+  </div>
+</div>
+
+<!-- SETTLE MODAL -->
+<div class="ov" id="settle-modal">
+  <div class="mbox" style="width:380px">
+    <button class="mcl" onclick="closeOv('settle-modal')">✕</button>
+    <h3 style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;margin-bottom:1rem">⚖️ Settle Match</h3>
+    <div id="settle-match-info" style="background:var(--c2);border-radius:8px;padding:.8rem;margin-bottom:1rem;font-size:.82rem;font-weight:700"></div>
+    <input type="hidden" id="settle-match-id">
+    <div class="fg"><label>Select Winner</label>
+      <select id="settle-result">
+        <option value="">— Select Result —</option>
+        <option value="team1" id="opt-t1">Team 1 Wins</option>
+        <option value="team2" id="opt-t2">Team 2 Wins</option>
+        <option value="draw">Draw</option>
+      </select>
+    </div>
+    <button class="btn btn-y" onclick="doSettle()" style="width:100%;padding:.6rem">✅ Confirm & Settle All Bets</button>
+    <p style="color:var(--tm);font-size:.7rem;margin-top:.6rem;text-align:center">This will settle ALL pending bets for this match and credit/debit wallets automatically.</p>
+  </div>
+</div>
+
+<!-- ADD WALLET CREDIT MODAL -->
+<div class="ov" id="wallet-modal">
+  <div class="mbox" style="width:360px">
+    <button class="mcl" onclick="closeOv('wallet-modal')">✕</button>
+    <h3 style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;margin-bottom:1rem">💰 Adjust Wallet</h3>
+    <input type="hidden" id="w-user-id">
+    <div class="fg"><label>Amount (positive = credit, negative = debit)</label><input type="number" id="w-amount" placeholder="e.g. 500 or -200"></div>
+    <div class="fg"><label>Reason</label><input type="text" id="w-reason" placeholder="Manual credit / Deposit approved etc."></div>
+    <button class="btn btn-p" onclick="adjustWallet()" style="width:100%;padding:.6rem">Apply</button>
+  </div>
+</div>
+
+<!-- ADD BONUS MODAL -->
+<div class="ov" id="bonus-modal">
+  <div class="mbox" style="width:380px">
+    <button class="mcl" onclick="closeOv('bonus-modal')">✕</button>
+    <h3 style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;margin-bottom:1rem">🎁 Add Bonus</h3>
+    <div class="fg"><label>User ID</label><input type="text" id="b-uid" placeholder="User UUID from users list"></div>
+    <div class="fg"><label>Title</label><input type="text" id="b-title" placeholder="e.g. Diwali Bonus"></div>
+    <div class="fg"><label>Amount (₹)</label><input type="number" id="b-amount" placeholder="500"></div>
+    <div class="fg"><label>Type</label><select id="b-type"><option>welcome</option><option>referral</option><option>festival</option><option>cashback</option></select></div>
+    <button class="btn btn-p" onclick="addBonus()" style="width:100%;padding:.6rem">Add Bonus & Credit Wallet</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL='https://tworimbztmbbttawlivv.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3b3JpbWJ6dG1iYnR0YXdsaXZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxODY4OTAsImV4cCI6MjA4OTc2Mjg5MH0.Zbbvj7NTvFHuxyUQzjqD1z-zPt708EyWvte25wKc1kU';
+const {createClient}=supabase;
+const sb=createClient(SB_URL,SB_ANON);
+
+let adminUser=null, profiles={};
+
+// TOAST
+function toast(msg,type='info'){
+  const el=document.getElementById('toast');
+  const col={success:'var(--g)',error:'var(--red)',info:'var(--blue)',warn:'var(--gold)'};
+  const ico={success:'✅',error:'❌',info:'ℹ️',warn:'⚠️'};
+  el.innerHTML=`<span>${ico[type]}</span><span>${msg}</span>`;
+  el.style.borderColor=col[type];el.style.display='flex';
+  clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3500);
+}
+function ld(btn,on){btn.disabled=on;btn.style.opacity=on?.5:1;}
+function fmtDate(d){return new Date(d).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
+function sBadge(s){const m={pending:'by',won:'bg',lost:'br',completed:'bg',approved:'bg',rejected:'br',live:'br',upcoming:'bb',cancelled:'br',admin:'bp',user:'bb'};return`<span class="badge ${m[s]||'bb'}">${s}</span>`;}
+
+// AUTH
+async function adminLogin(){
+  const email=document.getElementById('al-email').value.trim(),pass=document.getElementById('al-pass').value;
+  if(!email||!pass){toast('Fill all fields','error');return;}
+  const btn=document.getElementById('al-btn');ld(btn,true);
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+  ld(btn,false);
+  if(error){toast(error.message,'error');return;}
+  adminUser=data.user;
+  document.getElementById('adm-login').style.display='none';
+  document.getElementById('adm-email').textContent=adminUser.email;
+  loadDashboard();
+  setInterval(updateClock,1000); updateClock();
+}
+
+function updateClock(){const d=new Date();document.getElementById('adm-time').textContent=d.toLocaleTimeString('en-IN');}
+
+async function adminLogout(){await sb.auth.signOut();location.reload();}
+
+sb.auth.getSession().then(async({data})=>{
+  if(data.session){
+    const {data:prof}=await sb.from('profiles').select('role').eq('id',data.session.user.id).single();
+    if(prof&&prof.role==='admin'){
+      adminUser=data.session.user;
+      document.getElementById('adm-login').style.display='none';
+      document.getElementById('adm-email').textContent=adminUser.email;
+      loadDashboard();setInterval(updateClock,1000);updateClock();
+    }
+  }
+});
+
+// PAGE NAV
+const PAGES=['dashboard','matches','bets','settle','casino-bets','casino-results','deposits','withdrawals','wallets','transactions','users','bonuses','odds-control','activity','payment-methods'];
+const TITLES={dashboard:'📊 Dashboard',matches:'🏏 Matches',bets:'🎯 All Bets',settle:'⚖️ Settle Results','casino-bets':'🎰 Casino Bets','casino-results':'🎲 Casino Results',deposits:'📥 Deposits',withdrawals:'📤 Withdrawals',wallets:'💰 Wallets',transactions:'📋 Transactions',users:'👥 Users',bonuses:'🎁 Bonuses','odds-control':'📈 Odds Control',activity:'🔍 Activity Log','payment-methods':'💳 Payment Methods'};
+
+function showPg(pg){
+  PAGES.forEach(p=>{const el=document.getElementById('pg-'+p);if(el)el.classList.remove('show');});
+  const el=document.getElementById('pg-'+pg);if(el)el.classList.add('show');
+  document.getElementById('pg-title').textContent=TITLES[pg]||pg;
+  document.querySelectorAll('.adm-nav a').forEach(a=>a.classList.remove('act'));
+  const loaders={dashboard:loadDashboard,matches:loadMatches,bets:loadAllBets,'bets-manage':loadBetsManage,settle:loadSettle,'casino-bets':loadCasinoBets,'casino-results':loadCasinoResults,deposits:loadDeposits,withdrawals:loadWithdrawals,wallets:loadWallets,transactions:loadTransactions,users:loadUsers,bonuses:loadBonuses,'odds-control':loadOddsControl,activity:loadActivity,'payment-methods':loadPaymentMethods,'bets-manage':loadBetsManage,'points-dashboard':loadPointsDashboard,whatsapp:loadWaSettings};
+  if(loaders[pg])loaders[pg]();
+}
+
+function openOv(id){document.getElementById(id).classList.add('open');}
+function closeOv(id){document.getElementById(id).classList.remove('open');}
+
+// Get user email from profile cache
+async function getProfiles(){
+  const {data}=await sb.from('profiles').select('id,full_name,mobile');
+  if(data)data.forEach(p=>profiles[p.id]={name:p.full_name||'Unknown',mobile:p.mobile||'—'});
+}
+
+// DASHBOARD
+async function loadDashboard(){
+  await getProfiles();
+  const [{count:uc},{count:bc},{data:deps},{count:pdc},{count:pwc},{count:lc}]=await Promise.all([
+    sb.from('profiles').select('*',{count:'exact',head:true}),
+    sb.from('bets').select('*',{count:'exact',head:true}),
+    sb.from('deposits').select('amount').eq('status','approved'),
+    sb.from('deposits').select('*',{count:'exact',head:true}).eq('status','pending'),
+    sb.from('withdrawals').select('*',{count:'exact',head:true}).eq('status','pending'),
+    sb.from('matches').select('*',{count:'exact',head:true}).eq('status','live'),
+  ]);
+  document.getElementById('st-users').textContent=uc||0;
+  document.getElementById('st-bets').textContent=bc||0;
+  document.getElementById('st-dep').textContent='₹'+(deps?deps.reduce((s,d)=>s+d.amount,0):0).toLocaleString();
+  document.getElementById('st-pdep').textContent=pdc||0;
+  document.getElementById('st-pwd').textContent=pwc||0;
+  document.getElementById('st-live').textContent=lc||0;
+  loadPendingDeposits();loadPendingWithdrawals();
+}
+
+async function loadPendingDeposits(){
+  const {data}=await sb.from('deposits').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(10);
+  document.getElementById('pd-count').textContent=data?data.length:0;
+  const tb=document.getElementById('tbl-pd');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="5" class="empty">No pending deposits</td></tr>`;return;}
+  tb.innerHTML=data.map(d=>`<tr><td>${(profiles[d.user_id]?.name||d.user_id.substring(0,8))}</td><td>₹${d.amount}</td><td>${d.method}</td><td>${d.utr_number||'—'}</td><td><div class="action-btns"><button class="btn btn-p" onclick="approveDeposit('${d.id}','${d.user_id}',${d.amount})" style="font-size:.68rem;padding:.22rem .5rem">✅ Approve</button><button class="btn btn-r" onclick="rejectDeposit('${d.id}')" style="font-size:.68rem;padding:.22rem .5rem">❌</button></div></td></tr>`).join('');
+}
+
+async function loadPendingWithdrawals(){
+  const {data}=await sb.from('withdrawals').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(10);
+  document.getElementById('pw-count').textContent=data?data.length:0;
+  const tb=document.getElementById('tbl-pw');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="4" class="empty">No pending withdrawals</td></tr>`;return;}
+  tb.innerHTML=data.map(w=>`<tr><td>${profiles[w.user_id]?.name||w.user_id.substring(0,8)}</td><td>₹${w.amount}</td><td>${w.method}</td><td><div class="action-btns"><button class="btn btn-p" onclick="approveWithdraw('${w.id}','${w.user_id}',${w.amount})" style="font-size:.68rem;padding:.22rem .5rem">✅ Approve</button><button class="btn btn-r" onclick="rejectWithdraw('${w.id}')" style="font-size:.68rem;padding:.22rem .5rem">❌</button></div></td></tr>`).join('');
+}
+
+// DEPOSIT APPROVE/REJECT
+async function approveDeposit(id,userId,amount){
+  if(!confirm(`Approve ₹${amount} deposit?`))return;
+  await sb.from('deposits').update({status:'approved'}).eq('id',id);
+  const {data:w}=await sb.from('wallets').select('balance').eq('user_id',userId).single();
+  const nb=(w?.balance||0)+amount;
+  await sb.from('wallets').update({balance:nb,total_deposit:nb,updated_at:new Date().toISOString()}).eq('user_id',userId);
+  await sb.from('transactions').insert({user_id:userId,type:'deposit',amount,balance_after:nb,description:'Deposit approved by admin'});
+  toast(`₹${amount} credited to user!`,'success');loadDashboard();
+}
+async function rejectDeposit(id){
+  await sb.from('deposits').update({status:'rejected'}).eq('id',id);
+  toast('Deposit rejected','warn');loadDashboard();
+}
+async function approveWithdraw(id,userId,amount){
+  if(!confirm(`Approve ₹${amount} withdrawal?`))return;
+  const {data:w}=await sb.from('wallets').select('balance').eq('user_id',userId).single();
+  if(!w||w.balance<amount){toast('User has insufficient balance!','error');return;}
+  const nb=w.balance-amount;
+  await sb.from('wallets').update({balance:nb,total_withdraw:amount,updated_at:new Date().toISOString()}).eq('user_id',userId);
+  await sb.from('withdrawals').update({status:'approved'}).eq('id',id);
+  await sb.from('transactions').insert({user_id:userId,type:'withdrawal',amount:-amount,balance_after:nb,description:'Withdrawal processed by admin'});
+  toast(`₹${amount} withdrawal approved!`,'success');loadDashboard();
+}
+async function rejectWithdraw(id){
+  await sb.from('withdrawals').update({status:'rejected'}).eq('id',id);
+  toast('Withdrawal rejected','warn');loadDashboard();
+}
+
+// MATCHES
+async function loadMatches(){
+  const {data}=await sb.from('matches').select('*').order('match_time',{ascending:false});
+  const tb=document.getElementById('tbl-matches');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="9" class="empty">No matches</td></tr>`;return;}
+  tb.innerHTML=data.map(m=>`<tr><td>${m.sport}</td><td>${m.league||'—'}</td><td>${m.team1}</td><td>${m.team2}</td><td>${m.odd1}</td><td>${m.odd2}</td><td>${sBadge(m.status)}</td><td style="font-size:.68rem">${fmtDate(m.match_time)}</td><td><div class="action-btns"><button class="btn btn-b" onclick="editMatch('${m.id}')" style="font-size:.65rem;padding:.2rem .45rem">✏️</button><button class="btn btn-r" onclick="deleteMatch('${m.id}')" style="font-size:.65rem;padding:.2rem .45rem">🗑️</button></div></td></tr>`).join('');
+}
+
+function openAddMatch(){
+  document.getElementById('edit-match-id').value='';
+  document.getElementById('match-modal-title').textContent='Add Match';
+  ['m-sport','m-league','m-t1','m-t2','m-o1','m-o2','m-draw','m-l1','m-l2'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('m-status').value='upcoming';
+  document.getElementById('m-time').value=new Date().toISOString().slice(0,16);
+  openOv('match-modal');
+}
+
+async function editMatch(id){
+  const {data:m}=await sb.from('matches').select('*').eq('id',id).single();
+  if(!m)return;
+  document.getElementById('edit-match-id').value=m.id;
+  document.getElementById('match-modal-title').textContent='Edit Match';
+  document.getElementById('m-sport').value=m.sport;
+  document.getElementById('m-league').value=m.league||'';
+  document.getElementById('m-t1').value=m.team1;
+  document.getElementById('m-t2').value=m.team2;
+  document.getElementById('m-o1').value=m.odd1;
+  document.getElementById('m-o2').value=m.odd2;
+  document.getElementById('m-draw').value=m.draw_odd||'';
+  document.getElementById('m-l1').value=m.lay_odd1||'';
+  document.getElementById('m-l2').value=m.lay_odd2||'';
+  document.getElementById('m-status').value=m.status;
+  document.getElementById('m-time').value=new Date(m.match_time).toISOString().slice(0,16);
+  openOv('match-modal');
+}
+
+async function saveMatch(){
+  const id=document.getElementById('edit-match-id').value;
+  const payload={
+    sport:document.getElementById('m-sport').value,
+    league:document.getElementById('m-league').value,
+    team1:document.getElementById('m-t1').value.trim(),
+    team2:document.getElementById('m-t2').value.trim(),
+    odd1:parseFloat(document.getElementById('m-o1').value)||2.0,
+    odd2:parseFloat(document.getElementById('m-o2').value)||2.0,
+    draw_odd:parseFloat(document.getElementById('m-draw').value)||null,
+    lay_odd1:parseFloat(document.getElementById('m-l1').value)||null,
+    lay_odd2:parseFloat(document.getElementById('m-l2').value)||null,
+    status:document.getElementById('m-status').value,
+    match_time:new Date(document.getElementById('m-time').value).toISOString(),
+  };
+  if(!payload.team1||!payload.team2){toast('Team names required','error');return;}
+  let error;
+  if(id){const r=await sb.from('matches').update(payload).eq('id',id);error=r.error;}
+  else{const r=await sb.from('matches').insert(payload);error=r.error;}
+  if(error){toast(error.message,'error');return;}
+  toast(id?'Match updated!':'Match added!','success');
+  closeOv('match-modal');loadMatches();
+}
+
+async function deleteMatch(id){
+  if(!confirm('Delete this match?'))return;
+  await sb.from('matches').delete().eq('id',id);
+  toast('Match deleted','warn');loadMatches();
+}
+
+// ALL BETS
+async function loadAllBets(){
+  await getProfiles();
+  const {data}=await sb.from('bets').select('*').eq('category','sportsbook').order('created_at',{ascending:false}).limit(100);
+  const tb=document.getElementById('tbl-all-bets');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="10" class="empty">No bets</td></tr>`;return;}
+  tb.innerHTML=data.map(b=>`<tr><td style="font-size:.68rem">${profiles[b.user_id]?.name||b.user_id.substring(0,8)}</td><td style="font-size:.68rem">${b.match_name||'—'}</td><td>${b.team}</td><td>${sBadge(b.type)}</td><td>${b.odd}</td><td>₹${b.stake}</td><td>₹${b.potential}</td><td style="color:${(b.pnl||0)>=0?'var(--g)':'var(--red)'}">${(b.pnl||0)>=0?'+':''}₹${Math.abs(b.pnl||0)}</td><td>${sBadge(b.status)}</td><td style="font-size:.65rem">${fmtDate(b.created_at)}</td></tr>`).join('');
+}
+
+// SETTLE
+async function loadSettle(){
+  const {data}=await sb.from('matches').select('*').in('status',['live','upcoming']).order('match_time');
+  const tb=document.getElementById('tbl-settle');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="7" class="empty">No active matches</td></tr>`;return;}
+  const rows=await Promise.all(data.map(async m=>{
+    const {count}=await sb.from('bets').select('*',{count:'exact',head:true}).eq('match_id',m.id).eq('status','pending');
+    return`<tr><td>${m.sport}</td><td>${m.team1} vs ${m.team2}</td><td>${m.odd1}</td><td>${m.odd2}</td><td>${sBadge(m.status)}</td><td><span class="badge by">${count||0}</span></td><td><button class="btn btn-y" onclick="openSettle('${m.id}','${m.team1}','${m.team2}')" style="font-size:.7rem;padding:.28rem .6rem">⚖️ Settle</button></td></tr>`;
+  }));
+  tb.innerHTML=rows.join('');
+}
+
+function openSettle(id,t1,t2){
+  document.getElementById('settle-match-id').value=id;
+  document.getElementById('settle-match-info').textContent=t1+' vs '+t2;
+  document.getElementById('opt-t1').textContent=t1+' Wins';
+  document.getElementById('opt-t2').textContent=t2+' Wins';
+  document.getElementById('settle-result').value='';
+  openOv('settle-modal');
+}
+
+async function doSettle(){
+  const id=document.getElementById('settle-match-id').value;
+  const result=document.getElementById('settle-result').value;
+  if(!result){toast('Select a result first','error');return;}
+  if(!confirm('This will settle ALL bets and credit wallets. Proceed?'))return;
+  const {data,error}=await sb.rpc('settle_match',{p_match_id:id,p_result:result});
+  if(error){toast(error.message,'error');return;}
+  toast('Match settled! All bets processed ✅','success');
+  closeOv('settle-modal');loadSettle();loadDashboard();
+}
+
+// CASINO BETS
+async function loadCasinoBets(){
+  await getProfiles();
+  const {data}=await sb.from('bets').select('*').eq('category','casino').order('created_at',{ascending:false}).limit(100);
+  const tb=document.getElementById('tbl-cbets');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="6" class="empty">No casino bets</td></tr>`;return;}
+  tb.innerHTML=data.map(b=>`<tr><td>${profiles[b.user_id]?.name||b.user_id.substring(0,8)}</td><td>${b.match_name||'Casino'}</td><td>₹${b.stake}</td><td style="color:${(b.pnl||0)>=0?'var(--g)':'var(--red)'}">${(b.pnl||0)>=0?'+':''}₹${Math.abs(b.pnl||0)}</td><td>${sBadge(b.status)}</td><td style="font-size:.68rem">${fmtDate(b.created_at)}</td></tr>`).join('');
+}
+
+// CASINO RESULTS
+async function loadCasinoResults(){
+  const {data}=await sb.from('bets').select('match_name,stake,pnl').eq('category','casino').neq('status','pending');
+  const tb=document.getElementById('tbl-cresults');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="4" class="empty">No data</td></tr>`;return;}
+  const agg={};
+  data.forEach(b=>{const g=b.match_name||'Casino';if(!agg[g])agg[g]={count:0,stake:0,house:0};agg[g].count++;agg[g].stake+=b.stake;agg[g].house-=(b.pnl||0);});
+  tb.innerHTML=Object.entries(agg).map(([g,v])=>`<tr><td>${g}</td><td>${v.count}</td><td>₹${v.stake.toFixed(2)}</td><td style="color:${v.house>=0?'var(--g)':'var(--red)'}">₹${v.house.toFixed(2)}</td></tr>`).join('');
+}
+
+// DEPOSITS / WITHDRAWALS
+async function loadDeposits(){
+  await getProfiles();
+  const {data}=await sb.from('deposits').select('*').order('created_at',{ascending:false}).limit(100);
+  const tb=document.getElementById('tbl-all-dep');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="7" class="empty">No deposits</td></tr>`;return;}
+  tb.innerHTML=data.map(d=>`<tr><td>${profiles[d.user_id]?.name||d.user_id.substring(0,8)}</td><td>₹${d.amount}</td><td>${d.method}</td><td>${d.utr_number||'—'}</td><td>${sBadge(d.status)}</td><td style="font-size:.68rem">${fmtDate(d.created_at)}</td><td>${d.status==='pending'?`<div class="action-btns"><button class="btn btn-p" onclick="approveDeposit('${d.id}','${d.user_id}',${d.amount})" style="font-size:.65rem;padding:.2rem .45rem">✅</button><button class="btn btn-r" onclick="rejectDeposit('${d.id}')" style="font-size:.65rem;padding:.2rem .45rem">❌</button></div>`:'—'}</td></tr>`).join('');
+}
+
+async function loadWithdrawals(){
+  await getProfiles();
+  const {data}=await sb.from('withdrawals').select('*').order('created_at',{ascending:false}).limit(100);
+  const tb=document.getElementById('tbl-all-wd');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="7" class="empty">No withdrawals</td></tr>`;return;}
+  tb.innerHTML=data.map(w=>`<tr><td>${profiles[w.user_id]?.name||w.user_id.substring(0,8)}</td><td>₹${w.amount}</td><td>${w.method}</td><td style="font-size:.68rem">${w.account_details||'—'}</td><td>${sBadge(w.status)}</td><td style="font-size:.68rem">${fmtDate(w.created_at)}</td><td>${w.status==='pending'?`<div class="action-btns"><button class="btn btn-p" onclick="approveWithdraw('${w.id}','${w.user_id}',${w.amount})" style="font-size:.65rem;padding:.2rem .45rem">✅</button><button class="btn btn-r" onclick="rejectWithdraw('${w.id}')" style="font-size:.65rem;padding:.2rem .45rem">❌</button></div>`:'—'}</td></tr>`).join('');
+}
+
+// WALLETS
+async function loadWallets(){
+  const {data}=await sb.from('wallets').select('*').order('balance',{ascending:false}).limit(100);
+  const tb=document.getElementById('tbl-wallets');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="6" class="empty">No wallets</td></tr>`;return;}
+  tb.innerHTML=data.map(w=>`<tr><td style="font-size:.68rem">${w.user_id.substring(0,12)}…</td><td style="color:var(--g);font-weight:700">₹${w.balance.toFixed(2)}</td><td style="color:var(--gold)">₹${(w.locked||0).toFixed(2)}</td><td>₹${(w.total_deposit||0).toFixed(2)}</td><td style="font-size:.68rem">${fmtDate(w.updated_at)}</td><td><button class="btn btn-b" onclick="openWalletAdj('${w.user_id}')" style="font-size:.65rem;padding:.2rem .45rem">💰 Adjust</button></td></tr>`).join('');
+}
+
+function openWalletAdj(uid){
+  document.getElementById('w-user-id').value=uid;
+  document.getElementById('w-amount').value='';
+  document.getElementById('w-reason').value='';
+  openOv('wallet-modal');
+}
+
+async function adjustWallet(){
+  const uid=document.getElementById('w-user-id').value;
+  const amount=parseFloat(document.getElementById('w-amount').value);
+  const reason=document.getElementById('w-reason').value.trim();
+  if(!amount||!reason){toast('Fill all fields','error');return;}
+  const {data:w}=await sb.from('wallets').select('balance').eq('user_id',uid).single();
+  const nb=(w?.balance||0)+amount;
+  if(nb<0){toast('Balance cannot go negative','error');return;}
+  await sb.from('wallets').update({balance:nb,updated_at:new Date().toISOString()}).eq('user_id',uid);
+  await sb.from('transactions').insert({user_id:uid,type:amount>0?'bonus':'debit',amount,balance_after:nb,description:'Admin: '+reason});
+  toast(`Wallet adjusted by ₹${amount}`,'success');closeOv('wallet-modal');loadWallets();
+}
+
+// TRANSACTIONS
+async function loadTransactions(){
+  await getProfiles();
+  const {data}=await sb.from('transactions').select('*').order('created_at',{ascending:false}).limit(100);
+  const tb=document.getElementById('tbl-txns');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="6" class="empty">No transactions</td></tr>`;return;}
+  tb.innerHTML=data.map(t=>`<tr><td>${profiles[t.user_id]?.name||t.user_id.substring(0,8)}</td><td>${sBadge(t.type)}</td><td style="color:${t.amount>=0?'var(--g)':'var(--red)'};font-weight:700">${t.amount>=0?'+':''}₹${Math.abs(t.amount).toFixed(2)}</td><td>${t.balance_after!=null?'₹'+t.balance_after.toFixed(2):'—'}</td><td style="font-size:.72rem">${t.description||'—'}</td><td style="font-size:.65rem">${fmtDate(t.created_at)}</td></tr>`).join('');
+}
+
+// USERS
+async function loadUsers(){
+  const {data}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
+  const tb=document.getElementById('tbl-users');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="6" class="empty">No users</td></tr>`;return;}
+  tb.innerHTML=data.map(u=>`<tr><td>${u.full_name||'—'}</td><td>${u.mobile||'—'}</td><td>${sBadge(u.role||'user')}</td><td>${u.is_active?'<span class="badge bg">Active</span>':'<span class="badge br">Blocked</span>'}</td><td style="font-size:.68rem">${fmtDate(u.created_at)}</td><td><div class="action-btns">${u.role!=='admin'?`<button class="btn btn-b" onclick="makeAdmin('${u.id}')" style="font-size:.62rem;padding:.18rem .4rem">Make Admin</button>`:''}<button class="btn ${u.is_active?'btn-r':'btn-p'}" onclick="toggleUser('${u.id}',${u.is_active})" style="font-size:.62rem;padding:.18rem .4rem">${u.is_active?'Block':'Unblock'}</button></div></td></tr>`).join('');
+}
+
+async function makeAdmin(id){
+  if(!confirm('Make this user an admin?'))return;
+  await sb.from('profiles').update({role:'admin'}).eq('id',id);
+  toast('User is now admin','success');loadUsers();
+}
+async function toggleUser(id,active){
+  await sb.from('profiles').update({is_active:!active}).eq('id',id);
+  toast(active?'User blocked':'User unblocked','warn');loadUsers();
+}
+
+// BONUSES
+async function loadBonuses(){
+  await getProfiles();
+  const {data}=await sb.from('bonuses').select('*').order('created_at',{ascending:false}).limit(100);
+  const tb=document.getElementById('tbl-bonuses');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="6" class="empty">No bonuses</td></tr>`;return;}
+  tb.innerHTML=data.map(b=>`<tr><td>${profiles[b.user_id]?.name||b.user_id.substring(0,8)}</td><td>${b.title}</td><td>₹${b.amount}</td><td>${sBadge(b.type)}</td><td>${b.is_claimed?'<span class="badge bg">Claimed</span>':'<span class="badge by">Pending</span>'}</td><td style="font-size:.68rem">${fmtDate(b.expires_at)}</td></tr>`).join('');
+}
+
+function openAddBonus(){openOv('bonus-modal');}
+
+async function addBonus(){
+  const uid=document.getElementById('b-uid').value.trim();
+  const title=document.getElementById('b-title').value.trim();
+  const amount=parseFloat(document.getElementById('b-amount').value);
+  const type=document.getElementById('b-type').value;
+  if(!uid||!title||!amount){toast('Fill all fields','error');return;}
+  // Add bonus
+  await sb.from('bonuses').insert({user_id:uid,title,amount,type,is_claimed:true});
+  // Credit wallet
+  const {data:w}=await sb.from('wallets').select('balance').eq('user_id',uid).single();
+  const nb=(w?.balance||0)+amount;
+  await sb.from('wallets').update({balance:nb,updated_at:new Date().toISOString()}).eq('user_id',uid);
+  await sb.from('transactions').insert({user_id:uid,type:'bonus',amount,balance_after:nb,description:'Admin bonus: '+title});
+  toast(`₹${amount} bonus added!`,'success');closeOv('bonus-modal');loadBonuses();
+}
+
+// ODDS CONTROL
+async function loadOddsControl(){
+  const {data}=await sb.from('matches').select('*').in('status',['live','upcoming']).order('match_time');
+  const tb=document.getElementById('tbl-odds');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="8" class="empty">No active matches</td></tr>`;return;}
+  tb.innerHTML=data.map(m=>`<tr>
+    <td style="font-size:.72rem;font-weight:700">${m.team1}<br><span style="color:var(--tm)">vs ${m.team2}</span></td>
+    <td><input type="number" id="o1-${m.id}" value="${m.odd1}" step="0.01" style="width:65px;padding:.25rem .3rem;background:var(--bg);border:1px solid var(--br);border-radius:5px;color:var(--tx);font-size:.75rem"></td>
+    <td><input type="number" id="o2-${m.id}" value="${m.odd2}" step="0.01" style="width:65px;padding:.25rem .3rem;background:var(--bg);border:1px solid var(--br);border-radius:5px;color:var(--tx);font-size:.75rem"></td>
+    <td><input type="number" id="dr-${m.id}" value="${m.draw_odd||''}" step="0.01" style="width:60px;padding:.25rem .3rem;background:var(--bg);border:1px solid var(--br);border-radius:5px;color:var(--tx);font-size:.75rem" placeholder="—"></td>
+    <td><input type="number" id="l1-${m.id}" value="${m.lay_odd1||''}" step="0.01" style="width:65px;padding:.25rem .3rem;background:var(--bg);border:1px solid var(--br);border-radius:5px;color:var(--tx);font-size:.75rem"></td>
+    <td><input type="number" id="l2-${m.id}" value="${m.lay_odd2||''}" step="0.01" style="width:65px;padding:.25rem .3rem;background:var(--bg);border:1px solid var(--br);border-radius:5px;color:var(--tx);font-size:.75rem"></td>
+    <td>
+      <select id="st-${m.id}" style="padding:.25rem .3rem;background:var(--bg);border:1px solid var(--br);border-radius:5px;color:var(--tx);font-size:.72rem">
+        <option value="upcoming" ${m.status==='upcoming'?'selected':''}>Upcoming</option>
+        <option value="live" ${m.status==='live'?'selected':''}>Live</option>
+        <option value="suspended" ${m.status==='suspended'?'selected':''}>⏸ Suspended</option>
+        <option value="completed" ${m.status==='completed'?'selected':''}>Completed</option>
+      </select>
+    </td>
+    <td>
+      <div style="display:flex;gap:.3rem">
+        <button class="btn btn-p" onclick="saveOdds('${m.id}')" style="font-size:.68rem;padding:.25rem .55rem">💾 Save</button>
+        <button class="btn ${m.status==='suspended'?'btn-y':'btn-r'}" onclick="toggleSuspend('${m.id}','${m.status}')" style="font-size:.68rem;padding:.25rem .55rem">${m.status==='suspended'?'▶ Resume':'⏸ Susp'}</button>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+async function toggleSuspend(id, currentStatus){
+  const newStatus = currentStatus==='suspended' ? 'live' : 'suspended';
+  const {error}=await sb.from('matches').update({status:newStatus}).eq('id',id);
+  if(error){toast(error.message,'error');return;}
+  toast(newStatus==='suspended'?'⏸ Match Suspended!':'▶ Match Resumed!', newStatus==='suspended'?'warn':'success');
+  loadOddsControl();
+}
+
+async function saveOdds(id){
+  const payload={
+    odd1:parseFloat(document.getElementById('o1-'+id).value)||2.0,
+    odd2:parseFloat(document.getElementById('o2-'+id).value)||2.0,
+    draw_odd:parseFloat(document.getElementById('dr-'+id).value)||null,
+    lay_odd1:parseFloat(document.getElementById('l1-'+id).value)||null,
+    lay_odd2:parseFloat(document.getElementById('l2-'+id).value)||null,
+    status:document.getElementById('st-'+id).value,
+  };
+  const {error}=await sb.from('matches').update(payload).eq('id',id);
+  if(error){toast(error.message,'error');return;}
+  toast('Odds updated!','success');
+}
+
+// ACTIVITY LOG
+async function loadActivity(){
+  await getProfiles();
+  const {data}=await sb.from('activity_log').select('*').order('created_at',{ascending:false}).limit(100);
+  const tb=document.getElementById('tbl-activity');
+  if(!data||!data.length){tb.innerHTML=`<tr><td colspan="4" class="empty">No activity</td></tr>`;return;}
+  tb.innerHTML=data.map(a=>`<tr><td>${profiles[a.user_id]?.name||a.user_id.substring(0,8)}</td><td>${sBadge(a.action)}</td><td style="font-size:.72rem">${a.details||'—'}</td><td style="font-size:.65rem">${fmtDate(a.created_at)}</td></tr>`).join('');
+}
+
+// ══════════════════════════════════════════
+// ══════════════════════════════════════════
+// BETS MANAGEMENT
+// ══════════════════════════════════════════
+let allBetsData = [];
+let selectedBets = new Set();
+
+async function loadBetsManage(){
+  await getProfiles();
+  
+  // Load matches for filter dropdown
+  const {data:matches}=await sb.from('matches').select('id,team1,team2').order('match_time',{ascending:false});
+  const matchFilter=document.getElementById('bm-match-filter');
+  if(matchFilter&&matches){
+    const current=matchFilter.value;
+    matchFilter.innerHTML='<option value="">All Matches</option>'+
+      matches.map(m=>`<option value="${m.id}" ${current===m.id?'selected':''}>${m.team1} v ${m.team2}</option>`).join('');
+  }
+
+  // Build query
+  let query=sb.from('bets').select('*').order('created_at',{ascending:false}).limit(200);
+  const matchId=document.getElementById('bm-match-filter')?.value;
+  const status=document.getElementById('bm-status-filter')?.value;
+  if(matchId)query=query.eq('match_id',matchId);
+  if(status)query=query.eq('status',status);
+
+  const {data}=await query;
+  allBetsData=data||[];
+  selectedBets.clear();
+
+  // Stats
+  const statsEl=document.getElementById('bm-stats');
+  if(statsEl){
+    const total=allBetsData.length;
+    const pending=allBetsData.filter(b=>b.status==='pending').length;
+    const totalStake=allBetsData.reduce((s,b)=>s+b.stake,0);
+    const won=allBetsData.filter(b=>b.status==='won').length;
+    statsEl.innerHTML=`
+      <div style="background:var(--c1);border:1px solid var(--br);border-radius:10px;padding:.9rem">
+        <div style="font-size:.7rem;color:var(--tm);margin-bottom:.2rem">Total Bets</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:1.6rem;font-weight:700">${total}</div>
+      </div>
+      <div style="background:var(--c1);border:1px solid var(--br);border-radius:10px;padding:.9rem">
+        <div style="font-size:.7rem;color:var(--tm);margin-bottom:.2rem">Pending</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:1.6rem;font-weight:700;color:var(--gold)">${pending}</div>
+      </div>
+      <div style="background:var(--c1);border:1px solid var(--br);border-radius:10px;padding:.9rem">
+        <div style="font-size:.7rem;color:var(--tm);margin-bottom:.2rem">Total Staked</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:1.6rem;font-weight:700;color:var(--g)">₹${totalStake.toFixed(0)}</div>
+      </div>
+      <div style="background:var(--c1);border:1px solid var(--br);border-radius:10px;padding:.9rem">
+        <div style="font-size:.7rem;color:var(--tm);margin-bottom:.2rem">Won</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:1.6rem;font-weight:700;color:var(--g)">${won}</div>
+      </div>`;
+  }
+
+  // Count
+  const countEl=document.getElementById('bm-count');
+  if(countEl)countEl.textContent=allBetsData.length;
+
+  // Table
+  const tb=document.getElementById('tbl-bets-manage');
+  if(!allBetsData.length){
+    tb.innerHTML=`<tr><td colspan="11" class="empty">No bets found.</td></tr>`;
+    return;
+  }
+  tb.innerHTML=allBetsData.map(b=>`
+    <tr id="brow-${b.id}">
+      <td><input type="checkbox" class="bm-cb" value="${b.id}" onchange="bmToggleSelect('${b.id}',this.checked)"></td>
+      <td style="font-size:.7rem;color:var(--g)">${profiles[b.user_id]?.name||b.user_id?.substring(0,8)}</td>
+      <td style="font-size:.7rem">${b.match_name||'—'}</td>
+      <td style="font-weight:700">${b.team}</td>
+      <td><span class="badge ${b.type==='back'?'bb':'br'}">${b.type.toUpperCase()}</span></td>
+      <td style="font-weight:700">${b.odd}</td>
+      <td style="color:var(--gold)">₹${b.stake}</td>
+      <td>₹${b.potential||0}</td>
+      <td><span class="badge ${b.status==='pending'?'by':b.status==='won'?'bg':'br'}">${b.status}</span></td>
+      <td style="font-size:.65rem;color:var(--tm)">${fmtDate(b.created_at)}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn" onclick="bmLockBet('${b.id}',${b.locked_by_admin?1:0})" 
+          style="background:${b.locked_by_admin?'rgba(255,109,0,.2)':'rgba(41,121,255,.15)'};color:${b.locked_by_admin?'var(--orange)':'#7bb3ff'};border:1px solid var(--br);font-size:.63rem;padding:.2rem .45rem">
+          ${b.locked_by_admin?'🔒':'🔓'} ${b.locked_by_admin?'Locked':'Lock'}
+        </button>
+        <button class="btn btn-r" onclick="bmDeleteBet('${b.id}')" style="font-size:.65rem;padding:.2rem .5rem" title="Delete & Refund">🗑️ Delete</button>
+          ${b.status==='pending'?`<button class="btn btn-y" onclick="bmVoidBet('${b.id}')" style="font-size:.65rem;padding:.2rem .5rem" title="Void & Refund">❌ Void</button>`:''}
+        </div>
+      </td>
+    </tr>`).join('');
+  
+  document.getElementById('bm-selected-count').textContent='0 selected';
+}
+
+function bmToggleSelect(id, checked){
+  if(checked)selectedBets.add(id);
+  else selectedBets.delete(id);
+  document.getElementById('bm-selected-count').textContent=selectedBets.size+' selected';
+}
+
+function bmSelectAll(cb){
+  document.querySelectorAll('.bm-cb').forEach(c=>{
+    c.checked=cb.checked;
+    bmToggleSelect(c.value,cb.checked);
+  });
+}
+
+async function bmRefundBet(betId, reason='Bet refunded by admin'){
+  // Get fresh bet from DB
+  const {data:bet}=await sb.from('bets').select('*').eq('id',betId).single();
+  if(!bet){console.error('Bet not found:',betId);return;}
+  
+  // Refund if pending or void (stake was deducted)
+  if(bet.status==='pending'||bet.status==='void'){
+    const {data:w}=await sb.from('wallets').select('balance,locked').eq('user_id',bet.user_id).single();
+    if(!w){console.error('Wallet not found for user:',bet.user_id);return;}
+    
+    const stake=parseFloat(bet.stake)||0;
+    const newBal=parseFloat(w.balance||0)+stake;
+    const newLocked=Math.max(0,parseFloat(w.locked||0)-stake);
+    
+    console.log('Refunding: stake=',stake,'oldBal=',w.balance,'newBal=',newBal);
+    
+    const {error}=await sb.from('wallets').update({
+      balance:newBal,
+      locked:newLocked,
+      updated_at:new Date().toISOString()
+    }).eq('user_id',bet.user_id);
+    
+    if(error){console.error('Wallet update error:',error);return;}
+    
+    await sb.from('transactions').insert({
+      user_id:bet.user_id,
+      type:'deposit',
+      amount:stake,
+      balance_after:newBal,
+      description:`${reason}: ${bet.team} @ ${bet.odd} (₹${stake} refunded)`
+    });
+  }
+}
+
+async function bmDeleteBet(id){
+  if(!confirm('Delete this bet and refund stake to customer?'))return;
+  // Mark as void first so refund works
+  await sb.from('bets').update({status:'void',void_reason:'Deleted by Admin'}).eq('id',id);
+  await bmRefundBet(id,'Bet deleted by admin');
+  await sb.from('bets').delete().eq('id',id);
+  toast('✅ Bet deleted & stake refunded!','success');
+  loadBetsManage();
+}
+
+async function bmVoidBet(id){
+  // Open reason modal
+  document.getElementById('void-bet-id').value=id;
+  document.getElementById('void-bet-ids').value='';
+  document.getElementById('void-reason-select').value='';
+  document.getElementById('void-preview').textContent='—';
+  document.getElementById('void-custom-fg').style.display='none';
+  openOv('void-reason-modal');
+}
+
+async function bmDeleteSelected(){
+  if(!selectedBets.size){toast('Koi bet select nahi ki','error');return;}
+  if(!confirm(`${selectedBets.size} bets delete karein aur refund dein?`))return;
+  for(const id of selectedBets){
+    await bmRefundBet(id);
+    await sb.from('bets').delete().eq('id',id);
+  }
+  toast(`✅ ${selectedBets.size} bets deleted & refunded!`,'success');
+  loadBetsManage();
+}
+
+async function bmVoidSelected(){
+  if(!selectedBets.size){toast('Koi bet select nahi ki','error');return;}
+  document.getElementById('void-bet-id').value='';
+  document.getElementById('void-bet-ids').value=JSON.stringify([...selectedBets]);
+  document.getElementById('void-reason-select').value='';
+  document.getElementById('void-preview').textContent='—';
+  document.getElementById('void-custom-fg').style.display='none';
+  openOv('void-reason-modal');
+}
+
+function updateVoidMsg(){
+  const sel=document.getElementById('void-reason-select').value;
+  const customFg=document.getElementById('void-custom-fg');
+  const preview=document.getElementById('void-preview');
+  if(sel==='custom'){
+    customFg.style.display='block';
+    preview.textContent=document.getElementById('void-custom-msg').value||'—';
+  } else {
+    customFg.style.display='none';
+    preview.textContent=sel?`Bet Void: ${sel}`:'—';
+  }
+}
+
+async function confirmVoid(){
+  const sel=document.getElementById('void-reason-select').value;
+  if(!sel){toast('Reason select karo','error');return;}
+  const reason=sel==='custom'?(document.getElementById('void-custom-msg').value||'Bet Cancelled'):sel;
+  const voidMsg=`Bet Void: ${reason}`;
+  
+  const singleId=document.getElementById('void-bet-id').value;
+  const multiIds=document.getElementById('void-bet-ids').value;
+  const ids=multiIds?JSON.parse(multiIds):[singleId];
+  
+  for(const id of ids){
+    // First mark as void (so refund check works)
+    await sb.from('bets').update({
+      status:'void',
+      pnl:0,
+      void_reason:reason
+    }).eq('id',id);
+    // Then refund
+    await bmRefundBet(id, voidMsg);
+  }
+  
+  closeOv('void-reason-modal');
+  toast(`❌ ${ids.length} bet(s) voided — "${reason}" reason ke saath!`,'success');
+  loadBetsManage();
+}
+
+// ══════════════════════════════════════════
+// BET LOCK
+// ══════════════════════════════════════════
+async function bmLockBet(id, isLocked){
+  const newLocked = isLocked===0; // toggle - 0 means currently unlocked, so lock it
+  const {error}=await sb.from('bets').update({locked_by_admin:newLocked}).eq('id',id);
+  if(error){toast(error.message,'error');return;}
+  toast(newLocked?'🔒 Bet locked! Customer cannot cashout.':'🔓 Bet unlocked!','success');
+  loadBetsManage();
+}
+
+// ══════════════════════════════════════════
+// POINTS DASHBOARD
+// ══════════════════════════════════════════
+async function loadPointsDashboard(){
+  await getProfiles();
+
+  // House balance (admin wallet)
+  const {data:adminWallet}=await sb.from('wallets')
+    .select('balance')
+    .eq('user_id',(await sb.auth.getUser()).data.user?.id)
+    .single();
+  const housebal=adminWallet?.balance||0;
+  document.getElementById('pd-house-bal').textContent='₹'+housebal.toLocaleString('en-IN');
+
+  // All customer wallets
+  const {data:wallets}=await sb.from('wallets').select('*');
+  const totalCustBal=(wallets||[]).reduce((s,w)=>s+parseFloat(w.balance||0),0)-housebal;
+  document.getElementById('pd-cust-bal').textContent='₹'+Math.max(0,totalCustBal).toLocaleString('en-IN');
+
+  // All bets
+  const {data:bets}=await sb.from('bets').select('*');
+  const totalBets=bets?.length||0;
+  const pending=bets?.filter(b=>b.status==='pending').length||0;
+  const locked=bets?.filter(b=>b.locked_by_admin).length||0;
+  document.getElementById('pd-bets').textContent=totalBets;
+  document.getElementById('pd-pending').textContent=pending;
+  document.getElementById('pd-locked').textContent=locked;
+
+  // House profit = total deposits - total customer balance
+  const {data:deps}=await sb.from('deposits').select('amount').eq('status','approved');
+  const totalDeposits=(deps||[]).reduce((s,d)=>s+parseFloat(d.amount||0),0);
+  const curUid=adminUser?.id||'';
+  const custWalletTotal=(wallets||[]).filter(w=>w.user_id!==curUid)
+    .reduce((s,w)=>s+parseFloat(w.balance||0),0);
+  const houseProfit=totalDeposits-custWalletTotal;
+  const profEl=document.getElementById('pd-profit');
+  if(profEl){
+    profEl.textContent=(houseProfit>=0?'+':'')+'₹'+Math.abs(houseProfit).toLocaleString('en-IN');
+    profEl.style.color=houseProfit>=0?'var(--g)':'var(--red)';
+  }
+
+  // Per customer table
+  const custWallets=(wallets||[]).filter(w=>w.user_id!==curUid);
+  const tb=document.getElementById('tbl-pd-customers');
+  if(tb&&custWallets.length){
+    const rows=await Promise.all(custWallets.map(async w=>{
+      const uid=w.user_id;
+      const name=profiles[uid]?.name||uid.substring(0,8);
+      const custBets=(bets||[]).filter(b=>b.user_id===uid);
+      const totalStaked=custBets.reduce((s,b)=>s+parseFloat(b.stake||0),0);
+      const wonBets=custBets.filter(b=>b.status==='won');
+      const lostBets=custBets.filter(b=>b.status==='lost');
+      const wonAmt=wonBets.reduce((s,b)=>s+parseFloat(b.pnl||0),0);
+      const lostAmt=lostBets.reduce((s,b)=>s+parseFloat(b.pnl||0),0);
+      const netPnl=custBets.reduce((s,b)=>s+parseFloat(b.pnl||0),0);
+      const housePnl=-netPnl; // house is opposite of customer
+      return `<tr>
+        <td style="color:var(--g);font-weight:700">${name}</td>
+        <td style="font-weight:800;color:${parseFloat(w.balance)>1000?'var(--g)':'var(--tm)'}">₹${parseFloat(w.balance||0).toLocaleString('en-IN')}</td>
+        <td>₹${parseFloat(w.total_deposit||0).toLocaleString('en-IN')}</td>
+        <td>${custBets.length}</td>
+        <td style="color:var(--g)">${wonBets.length} (₹${wonAmt.toFixed(0)})</td>
+        <td style="color:var(--red)">${lostBets.length} (₹${Math.abs(lostAmt).toFixed(0)})</td>
+        <td style="font-weight:800;color:${netPnl>=0?'var(--g)':'var(--red)'}">
+          ${netPnl>=0?'+':''}₹${netPnl.toFixed(0)}
+        </td>
+        <td style="font-weight:900;color:${housePnl>=0?'var(--g)':'var(--red)'}">
+          ${housePnl>=0?'+':''}₹${housePnl.toFixed(0)}
+        </td>
+      </tr>`;
+    }));
+    tb.innerHTML=rows.join('');
+  }
+
+  // Match-wise P&L
+  const {data:matches}=await sb.from('matches').select('*').order('created_at',{ascending:false}).limit(20);
+  const tb2=document.getElementById('tbl-pd-matches');
+  if(tb2&&matches){
+    tb2.innerHTML=matches.map(m=>{
+      const mBets=(bets||[]).filter(b=>b.match_id===m.id);
+      const staked=mBets.reduce((s,b)=>s+parseFloat(b.stake||0),0);
+      const backStaked=mBets.filter(b=>b.type==='back').reduce((s,b)=>s+parseFloat(b.stake||0),0);
+      const layStaked=mBets.filter(b=>b.type==='lay').reduce((s,b)=>s+parseFloat(b.stake||0),0);
+      const housePnl=mBets.reduce((s,b)=>s-parseFloat(b.pnl||0),0);
+      return `<tr>
+        <td style="font-weight:700">${m.team1} v ${m.team2}</td>
+        <td>${mBets.length}</td>
+        <td>₹${staked.toFixed(0)}</td>
+        <td style="color:#7bb3ff">₹${backStaked.toFixed(0)}</td>
+        <td style="color:#f994ba">₹${layStaked.toFixed(0)}</td>
+        <td><span class="badge ${m.status==='live'?'br':m.status==='completed'?'bg':'by'}">${m.status}</span></td>
+        <td style="font-weight:900;color:${housePnl>=0?'var(--g)':'var(--red)'}">
+          ${housePnl>=0?'+':''}₹${housePnl.toFixed(0)}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// PAYMENT METHODS
+// ══════════════════════════════════════════
+const DEFAULT_METHODS = [
+  {id:'upi',name:'UPI',icon:'📱',details:'99exch@upi',enabled:true},
+  {id:'phonepe',name:'PhonePe',icon:'📲',details:'9999999999@ybl',enabled:true},
+  {id:'gpay',name:'Google Pay',icon:'💚',details:'9999999999@okaxis',enabled:true},
+  {id:'paytm',name:'Paytm',icon:'🔵',details:'9999999999@paytm',enabled:true},
+  {id:'bank',name:'Bank Transfer',icon:'🏦',details:'A/C: 1234567890 | IFSC: HDFC0001234 | Name: 99Exch',enabled:false},
+  {id:'crypto',name:'Crypto (USDT)',icon:'💱',details:'TRC20: T9xxxxxxxxxxxxxxxxxxxxxxxxxxx',enabled:false},
+];
+
+async function loadPaymentMethods(){
+  // Load from localStorage (simple storage)
+  const saved = localStorage.getItem('99exch_payment_methods');
+  const methods = saved ? JSON.parse(saved) : DEFAULT_METHODS;
+  renderPaymentMethods(methods);
+}
+
+function renderPaymentMethods(methods){
+  const el = document.getElementById('payment-cards');
+  el.innerHTML = methods.map((m,i) => `
+    <div style="background:var(--c1);border:1px solid ${m.enabled?'var(--g)':'var(--br)'};border-radius:12px;padding:1.2rem">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:.8rem">
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <span style="font-size:1.5rem">${m.icon}</span>
+          <div>
+            <div style="font-weight:800;font-size:.88rem">${m.name}</div>
+            <span class="badge ${m.enabled?'bg':'br'}">${m.enabled?'Active':'Inactive'}</span>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:.4rem;cursor:pointer">
+          <input type="checkbox" ${m.enabled?'checked':''} onchange="toggleMethod(${i},this.checked)" style="width:16px;height:16px;cursor:pointer">
+        </label>
+      </div>
+      <div class="fg" style="margin-bottom:.6rem">
+        <label>UPI ID / Account Details</label>
+        <input type="text" id="pm-detail-${i}" value="${m.details}" placeholder="Enter UPI ID or account details"
+          style="width:100%;padding:.5rem .7rem;background:var(--bg);border:1px solid var(--br);border-radius:7px;color:var(--tx);font-family:'Nunito',sans-serif;font-size:.82rem;outline:none">
+      </div>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn btn-p" onclick="saveMethod(${i})" style="flex:1;font-size:.75rem;padding:.35rem">💾 Save</button>
+        <button class="btn btn-r" onclick="deleteMethod(${i})" style="font-size:.75rem;padding:.35rem .7rem">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function toggleMethod(idx, enabled){
+  const saved = localStorage.getItem('99exch_payment_methods');
+  const methods = saved ? JSON.parse(saved) : DEFAULT_METHODS;
+  methods[idx].enabled = enabled;
+  localStorage.setItem('99exch_payment_methods', JSON.stringify(methods));
+  toast(enabled ? methods[idx].name+' enabled!' : methods[idx].name+' disabled!', enabled?'success':'warn');
+  renderPaymentMethods(methods);
+}
+
+function saveMethod(idx){
+  const saved = localStorage.getItem('99exch_payment_methods');
+  const methods = saved ? JSON.parse(saved) : DEFAULT_METHODS;
+  const newDetail = document.getElementById('pm-detail-'+idx).value.trim();
+  if(!newDetail){toast('Details empty!','error');return;}
+  methods[idx].details = newDetail;
+  localStorage.setItem('99exch_payment_methods', JSON.stringify(methods));
+  toast('✅ '+methods[idx].name+' details saved!','success');
+}
+
+function deleteMethod(idx){
+  if(!confirm('Delete this payment method?'))return;
+  const saved = localStorage.getItem('99exch_payment_methods');
+  const methods = saved ? JSON.parse(saved) : DEFAULT_METHODS;
+  methods.splice(idx,1);
+  localStorage.setItem('99exch_payment_methods', JSON.stringify(methods));
+  toast('Deleted','warn');
+  renderPaymentMethods(methods);
+}
+
+function addPaymentMethod(){
+  const name = prompt('Method name (e.g. PhonePe, Bank, Crypto):');
+  if(!name)return;
+  const icon = prompt('Icon emoji (e.g. 📱):') || '💳';
+  const details = prompt('UPI ID / Account details:') || '';
+  const saved = localStorage.getItem('99exch_payment_methods');
+  const methods = saved ? JSON.parse(saved) : DEFAULT_METHODS;
+  methods.push({id:'custom_'+Date.now(),name,icon,details,enabled:true});
+  localStorage.setItem('99exch_payment_methods', JSON.stringify(methods));
+  toast('✅ Method added!','success');
+  renderPaymentMethods(methods);
+}
+
+
+async function loadWaSettings(){
+  try{
+    const {data}=await sb.from('site_settings').select('value').eq('key','whatsapp_number').single();
+    const num=data?.value||'';
+    const inp=document.getElementById('wa-number-input');
+    const cur=document.getElementById('wa-current');
+    if(inp)inp.value=num;
+    if(cur)cur.textContent=num?'+'+num:'Not set';
+  }catch(e){console.log('wa load err',e);}
+}
+
+async function saveWaNumber(){
+  const num=document.getElementById('wa-number-input')?.value?.trim().replace(/[^0-9]/g,'');
+  if(!num||num.length<10){toast('Valid number enter karo','error');return;}
+  const {error}=await sb.from('site_settings').upsert({key:'whatsapp_number',value:num},{onConflict:'key'});
+  if(error){toast(error.message,'error');return;}
+  const cur=document.getElementById('wa-current');
+  if(cur)cur.textContent='+'+num;
+  toast('✅ WhatsApp number saved!','success');
+}
+</script>
+</body>
+</html>
